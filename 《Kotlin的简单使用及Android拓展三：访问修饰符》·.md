@@ -1,3 +1,4 @@
+## 默认使用`public`修饰符
 ### 1. 变量/方法：
 * `public`：默认修饰符，被其修饰的在任何位置都能访问
 * `internal`：在同一模块内使用(类似于AS中Project的一个Module)
