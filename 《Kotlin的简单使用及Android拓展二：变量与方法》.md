@@ -67,7 +67,7 @@ after -> doChange
 ### &emsp;注意
 > * 扩展写在文件的顶层/最外层,这样才可以被全局（当然受访问限制符限制）访问
 > * 扩展写在类中,只能在类中进行访问（当然子类是否可以继承等也是受访问限制符限制）
-### 2.函数
+### 2.方法
 &emsp;(1)声明
 
 &emsp;使用`fun`关键字,如
@@ -84,13 +84,20 @@ after -> doChange
 
 &emsp;扩展函数数是指在一个类上增加一种新的行为，甚至我们没有这个类代码的访问权限。如 
 ```Kotlin
-        fun Activity.sayHey(msg:String){
-            println("msg is $msg")
-        };
+        package dev.chall.kotlindemo.important
+
+        import important.ConstructDemo
+
+        private fun ConstructDemo.sayHey(msg: String) {
+            println("it say $msg")
+        }
 ````
-这样`Activity`对象及其子类即直接调用.
-	4）inline
-		使用inline修饰的方法，会在调用处置换成真实的代码。内联方式会增加生成的代码，需要合理的使用它（不要内联一个复杂功能的大函数），可以提高性能，尤其在循环中。对其中的方法参数使用uninline，即可不引入
+&emsp;这样`Activity`对象及其子类即直接调用.
+### &emsp;注意事项等与变量扩展类似
+
+&emsp;4）方法内联
+
+&emsp;使用`inline`修饰的方法，会在调用处置换成真实的代码。内联方式会增加生成的代码，需要合理的使用它（不要内联一个复杂功能的大函数），可以提高性能，尤其在循环中。对其中的方法参数使用`uninline`，即可不引入
 
 c)静态变量
 		类似于java的static变量，可以使用伴随变量，关键字为companion object
