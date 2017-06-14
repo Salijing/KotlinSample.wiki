@@ -20,10 +20,53 @@
 
 &emsp;可以为某个对象扩展属性。如：
 ```Kotlin
-        val View.ctx: Context
-            get() = this.context
+        package dev.chall.kotlindemo.important
+
+        import important.ConstructDemo
+
+        //不可变
+        val ConstructDemo.extendTest1: String
+            get() = this.aValue
+        //可变
+        internal var ConstructDemo.extendTest2: String
+            get() = this.aValue
+            set(value) {
+                this.aValue = value
+            }
 ```
-&emsp;这样`View`对象及其子类皆可以调用`ctx`属性，同时申明也受到访问修饰符的限制，这点和
+&emsp;使用：
+```Kotlin
+        package chall.dev.kotlindemo
+
+        import important.ConstructDemo
+        import org.junit.Test
+
+        /**
+         * Example local unit test, which will execute on the development machine (host).
+
+         * @see [Testing documentation](http://d.android.com/tools/testing)
+         */
+        class ExtendMethodDemo {
+            @Test
+            @Throws(Exception::class)
+            fun addition_isCorrect() {
+                var extend1 = ConstructDemo(1)
+                println("before -> " + extend1.aValue)
+                extend1.aValue = "doChange"
+                println("after -> "+extend1.aValue)
+            }
+        }
+```
+&emsp;输出:
+```text
+before -> just a value
+after -> doChange
+```
+&emsp;这样`ConstructDemo`对象及其子类皆可以调用`extendTest1`、`extendTest2`属性，同时申明也受到访问修饰符的限制，这点可以看下[《Kotlin的简单使用及Android拓展三：访问修饰符》](https://github.com/Salijing/KotlinSample/wiki/%E3%80%8AKotlin%E7%9A%84%E7%AE%80%E5%8D%95%E4%BD%BF%E7%94%A8%E5%8F%8AAndroid%E6%8B%93%E5%B1%95%E4%B8%89%EF%BC%9A%E8%AE%BF%E9%97%AE%E4%BF%AE%E9%A5%B0%E7%AC%A6%E3%80%8B)
+
+### &emsp;注意
+> * 扩展写在文件的顶层/最外层,这样才可以被全局（当然受访问限制符限制）访问
+> * 扩展写在类中,只能在类中进行访问（当然子类是否可以继承等也是受访问限制符限制）
 ### 2.函数
 &emsp;(1)声明
 
