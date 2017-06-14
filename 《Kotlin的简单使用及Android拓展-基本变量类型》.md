@@ -121,3 +121,5 @@ println(string3.trimMargin("h"))
 aha\n\r\n\r
 aha
 ```
+
+# 这里要注意,`Kotlin`和`java`的基本类型的重大区别：`Kotlin`的基本变量完完全全是`java`所指的对象.
