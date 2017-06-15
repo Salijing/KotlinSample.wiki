@@ -114,7 +114,24 @@ after -> doChange
 ```text
         Chall - said - Hello
 ```
-这样是完全可以的。
+&emsp;这样是完全可以的。
+***
+&emsp;入参也支持可变，使用关键字`vararg`(可变参数一般放在最后一位),如：
+```Kotlin
+        printlnList("a", "b", "c")
+        ...
+        fun  printlnList(vararg memList:String) {
+            for (mem in memList) {
+                println("mem is "+mem)
+            } 
+        }
+```
+&emsp;输出：
+```text
+        mem is a
+        mem is b
+        mem is c        
+```
 
 &emsp;(3)扩展函数
 
