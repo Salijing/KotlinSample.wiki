@@ -116,7 +116,7 @@ after -> doChange
 ```
 &emsp;这样是完全可以的。
 ***
-&emsp;入参也支持可变，使用关键字`vararg`(可变参数一般放在最后一位),如：
+&emsp;入参也支持可变，使用关键字`vararg`(可变参数一般放在最后一位，而且一个函数的入口只能有一个`vararg`哦~),如：
 ```Kotlin
         printlnList("a", "b", "c")
         ...
