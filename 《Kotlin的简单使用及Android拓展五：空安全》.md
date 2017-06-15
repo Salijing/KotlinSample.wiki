@@ -22,7 +22,7 @@
 ```text
         variable2 -> -1
 ```
-&emsp;这里说下表达式` ?. ?: `,类似于java的` ? : `三目运算符。（`?.`后面为对应对象的方法或属性),作用如：
+&emsp;这里说下Elvis 操作符` ?. ?: `,类似于java的` ? : `三目运算符。（`?.`后面为对应对象的方法或属性),作用如：
 ```Kotlin
         if(null != variable1){
             return variable1.length
@@ -93,7 +93,6 @@
 ```
 &emsp;果然好使，运行起来了，非空的`variable4`输出了，but，`variable3`挂了：`kotlin.KotlinNullPointerException`,那它的作用是啥？
 ### &emsp;`!!`作用是：如果使用其的变量为空，抛出空指针异常。
-
 ## 3.方法/函数入口
 &emsp;我们可以对函数入参进行限制。**通对入参类型追加修饰符`?`，表示入参可以为空**,示例：
 ```Kotlin
