@@ -150,7 +150,7 @@ after -> doChange
 
 &emsp;(4）函数内联
 
-&emsp;使用`inline`修饰的方法，会在调用处置换成真实的代码。内联方式会增加生成的代码，需要合理的使用它（不要内联一个复杂功能的大函数），可以提高性能，尤其在循环中。对其中的方法参数使用`noinline`，即可不引入。如：
+&emsp;使用`inline`修饰的方法，会在调用处置换成真实的代码。内联方式会增加生成的代码，需要合理的使用它（不要内联一个复杂功能的大函数），可以提高性能，尤其在循环中。对其中的方法参数使用`noinline`（这里有点高阶函数的味道，类似就不说了），即可不引入。如：
 ```Kotlin
         fun addition_isCorrect() {
             println("sum resuslt is ${sum(1, 2)}")
@@ -207,6 +207,26 @@ after -> doChange
 ```text
         hahah
         int(1)-plus1(2) -> 4
+```
+&emsp;(6)函数上的泛型
+```Kotlin
+        fun <T> MethodName(item: T): List<T> {
+            // ……
+        }
+```
+&emsp;示例：
+```Kotlin
+        fun <T> sayBye(vararg msg: T): List<T> {
+            return msg.asList()
+        }
+
+        ...
+
+        println("sayBye result->${sayBye("a", "b", "c")}")
+```
+&emsp;输出：
+```text
+        sayBye result->[a, b, c]
 ```
 
 c)静态变量
