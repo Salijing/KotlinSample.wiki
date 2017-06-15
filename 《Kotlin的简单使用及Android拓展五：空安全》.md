@@ -1,11 +1,23 @@
 # null安全是Kotlin中最令人感兴趣的特性之一
 ***
-## 1.初始化
-指定一个变量是可null是通过在类型的最后增加一个问号
-如val a: Int? = null  否则初始化编译器报错
-2）使用
-	使用安全访问操作符”?”
-如 val b = a?.toString() ?: ""
+## 1.声明
+&emsp;声明一个变量时，如果其可`null`,通过在类型后增加一个问号`?`，如:
+```Kotlin
+    val a: Int? = null
+```
+&emsp;如果写成这样：
+```Kotlin
+    val a: Int = null
+```  
+&emsp;初始化编译报错:`Null can not be a value of a non-null type Int`
+
+## 2.使用
+&emsp;在具体使用时，可以通过安全访问操作符`?`,这个问号的作用真是大啊！！如：
+```Kotlin
+    val b = a?.toString() ?: ""
+```
+这里
+如 
 这里介绍下操作符 ?. ?: ,作用如：
 if（null != a）{
 return a.toString();
