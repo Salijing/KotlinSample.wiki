@@ -59,8 +59,8 @@
 ```
 &emsp;输出:
 ```text
-before -> just a value
-after -> doChange
+        before -> just a value
+        after -> doChange
 ```
 &emsp;这样`ConstructDemo`对象及其子类皆可以调用`extendTest1`、`extendTest2`属性，同时申明也受到访问修饰符的限制，这点可以看下[《Kotlin的简单使用及Android拓展三：访问修饰符》](https://github.com/Salijing/KotlinSample/wiki/%E3%80%8AKotlin%E7%9A%84%E7%AE%80%E5%8D%95%E4%BD%BF%E7%94%A8%E5%8F%8AAndroid%E6%8B%93%E5%B1%95%E4%B8%89%EF%BC%9A%E8%AE%BF%E9%97%AE%E4%BF%AE%E9%A5%B0%E7%AC%A6%E3%80%8B)
 
@@ -228,6 +228,74 @@ after -> doChange
 ```text
         sayBye result->[a, b, c]
 ```
+### &emsp;(7)尾递归
+&emsp;弱弱的说句，我可能极少用到哒，看下[什么是尾递归（尾调用）](https://zh.wikipedia.org/wiki/%E5%B0%BE%E8%B0%83%E7%94%A8)。
+
+&emsp;使用关键字`tailrec`修饰方法，且方法格式为在函数代码行最后调用自身。其作用是啥咧？
+### &emsp;优化递归
+&emsp;示例：
+```Kotlin
+        testTailrec(-1)
+
+        ...
+
+        fun testTailrec(x: Int) {
+            if (x > 30000) {
+                println("testTailrec is end")
+            } else {
+                println("testTailrec to next++")
+                testTailrec(x + 1)
+            }
+        }
+```
+&emsp;执行起来会发生啥？报异常：`java.lang.StackOverflowError`
+
+&emsp;换一种：
+```Kotlin
+        testTailrec(-1)
+
+        ...
+
+        tailrec fun testTailrec(x: Int) {
+            if (x > 30000) {
+                println("testTailrec is end")
+            } else {
+                println("testTailrec to next++")
+                testTailrec(x + 1)
+            }
+        }
+```
+&emsp;输出：
+```text
+        testTailrec to next++
+        ...
+        testTailrec to next++
+        testTailrec is end
+```
+&emsp;完美了，优化的效果就出来了，以为没报错T.T
+
+&emsp; **注意**，如下：
+```Kotlin
+        testTailrec(-1)
+
+        ...
+
+        tailrec fun testTailrec(x: Int) {
+            if (x > 30000) {
+                println("testTailrec is end")
+            } else {
+                println("testTailrec to next++")
+                try {
+                    testTailrec(x + 1)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+            }
+        }
+```
+&emsp;又报错啦！！！异常：`java.lang.StackOverflowError`，这里告诉我们使用时的**另一个规则**：
+
+### &emsp;尾递归方法代码调用方法自身时（最后一行的代码），不能被try...catch...包裹！！
 
 c)静态变量
 		类似于java的static变量，可以使用伴随变量，关键字为companion object
