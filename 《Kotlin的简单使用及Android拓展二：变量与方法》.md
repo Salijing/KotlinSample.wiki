@@ -297,9 +297,35 @@
 
 ### &emsp;尾递归方法代码调用方法自身时（最后一行的代码），不能被try...catch...包裹！！
 
-c)静态变量
-		类似于java的static变量，可以使用伴随变量，关键字为companion object
-如 companion object{
-var sName=“Chall”
-}
-注：语句结尾可以省略使用;结尾咯
+***
+
+**插一句，有木有发现方法/函数的入参有啥注意的的地方吗？**
+
+入参为`val`，不可修改，是不~~~~~~~~~~_......不可修改
+
+***
+## 3.静态
+&emsp;类似于java的`static`变量，可以使用伴随变量，关键字为`companion object`(注意：是相当于变量加了`static`修饰，不是`static`和`final`)，如
+```Kotlin
+    class StaticDemo{
+
+        companion object {
+
+            final var finalStaticString = "static object"
+
+            var staticString = "static object"
+            var staticInt = 1
+
+            fun doStatic(value: String = "value"): Unit {
+                println("doStatic value is $value")
+            }
+
+            fun printlnStatic(msg: String) {
+                println(msg)
+            }
+        }
+    }
+```
+***
+
+~~废话一句，Kotlin语句结尾可以省略`;`
