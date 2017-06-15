@@ -1,12 +1,12 @@
-### 1.变量
-&emsp;(1)普通变量声明
+## 1.变量
+### &emsp;(1)普通变量声明
 
 &emsp;使用关键字var/val 进行声明（通过val声明的为只读属性），如 ：
 ```Kotlin
         var variable1: String
         val variable2: Array<String>
 ```
-&emsp;(2)初始化
+### &emsp;(2)初始化
 ```Kotlin
         var variable1: String = ""
         val variable2: Array<String> = arrayOf<String>("a","b")
@@ -16,7 +16,7 @@
         var variable1 = ""
         val variable2 = arrayOf<String>("a","b")
 ```
-&emsp;(2)扩展
+### &emsp;(3)扩展
 
 &emsp;可以为某个对象扩展属性。如：
 ```Kotlin
@@ -67,8 +67,8 @@ after -> doChange
 ### &emsp;注意
 > * 扩展写在文件的顶层/最外层,这样才可以被全局（当然受访问限制符限制）访问
 > * 扩展写在类中,只能在类中进行访问（当然子类是否可以继承等也是受访问限制符限制）
-### 2.方法
-&emsp;(1)声明
+## 2.方法
+### &emsp;(1)声明
 
 &emsp;使用`fun`关键字,如
 ```Kotlin
@@ -80,7 +80,7 @@ after -> doChange
 ```Kotlin
         fun add(x: Int,y: Int) : Int = x + y
 ```
-&emsp;(2)入参
+### &emsp;(2)入参
 
 &emsp;方法（函数）的入参可以指定默认值，如
 ```Kotlin
@@ -133,7 +133,7 @@ after -> doChange
         mem is c        
 ```
 
-&emsp;(3)扩展函数
+### &emsp;(3)扩展函数
 
 &emsp;扩展函数数是指在一个类上增加一种新的行为，甚至我们没有这个类代码的访问权限。如 
 ```Kotlin
@@ -148,7 +148,7 @@ after -> doChange
 &emsp;这样`ConstructDemo`对象及其子类即直接调用.
 ### &emsp;注意事项等与变量扩展类似
 
-&emsp;(4）函数内联
+### &emsp;(4）函数内联
 
 &emsp;使用`inline`修饰的方法，会在调用处置换成真实的代码。内联方式会增加生成的代码，需要合理的使用它（不要内联一个复杂功能的大函数），可以提高性能，尤其在循环中。对其中的方法参数使用`noinline`（这里有点高阶函数的味道，类似就不说了），即可不引入。如：
 ```Kotlin
@@ -176,7 +176,7 @@ after -> doChange
         sum resuslt is 3
         sum resuslt is -1
 ```
-&emsp;(5)中缀表示法
+### &emsp;(5)中缀表示法
 
 &emsp;一个方法满足一下三个条件：
 * &emsp;是成员函数或扩展函数
@@ -208,7 +208,7 @@ after -> doChange
         hahah
         int(1)-plus1(2) -> 4
 ```
-&emsp;(6)函数上的泛型
+### &emsp;(6)函数上的泛型
 ```Kotlin
         fun <T> MethodName(item: T): List<T> {
             // ……
