@@ -79,8 +79,44 @@ after -> doChange
 &emsp;还可以直接返回一个表达式，如：
 ```Kotlin
         fun add(x: Int,y: Int) : Int = x + y
+```
+&emsp;(2)入参
 
-&emsp;2)扩展函数
+&emsp;方法（函数）的入参可以指定默认值，如
+```Kotlin
+        fun sayHello(who: String = "Chall" , msg: String = "Hello"){
+            println("$who - said - $msg")
+        }
+        ...
+        sayHello()
+```
+&emsp;输出
+```Kotlin
+        Chall - said - Hello
+```
+&emsp;传参时，入参的传递是从第一个开始的，如：
+```Kotlin
+        fun sayHello(who: String = "Chall" , msg: String){
+            println(msg)
+        }
+        ...
+        sayHello("Hello")
+```
+&emsp;这样就会报错了`Error:(74, 25) No value passed for parameter msg`：第二个参数没有传值。这点要注意下。如下：
+```Kotlin
+        fun sayHello(who: String, msg: String = "Hello") {
+            println("$who - said - $msg")
+        }
+        ...
+        sayHello("Chall")
+```
+&emsp;输出：
+```text
+        Chall - said - Hello
+```
+这样是完全可以的。
+
+&emsp;(3)扩展函数
 
 &emsp;扩展函数数是指在一个类上增加一种新的行为，甚至我们没有这个类代码的访问权限。如 
 ```Kotlin
@@ -92,12 +128,69 @@ after -> doChange
             println("it say $msg")
         }
 ````
-&emsp;这样`Activity`对象及其子类即直接调用.
+&emsp;这样`ConstructDemo`对象及其子类即直接调用.
 ### &emsp;注意事项等与变量扩展类似
 
-&emsp;4）方法内联
+&emsp;(4）函数内联
 
-&emsp;使用`inline`修饰的方法，会在调用处置换成真实的代码。内联方式会增加生成的代码，需要合理的使用它（不要内联一个复杂功能的大函数），可以提高性能，尤其在循环中。对其中的方法参数使用`uninline`，即可不引入
+&emsp;使用`inline`修饰的方法，会在调用处置换成真实的代码。内联方式会增加生成的代码，需要合理的使用它（不要内联一个复杂功能的大函数），可以提高性能，尤其在循环中。对其中的方法参数使用`noinline`，即可不引入。如：
+```Kotlin
+        fun addition_isCorrect() {
+            println("sum resuslt is ${sum(1, 2)}")
+            println("sum resuslt is ${sub(1, 2, ::subReal)}")
+        }
+
+        ...
+
+        inline fun sum(a: Int, b: Int): Int {
+            return a + b
+        }
+
+        inline fun sub(a: Int, b: Int, noinline doSub: (a1: Int, b1: Int) -> Int): Int {
+            return doSub(a, b)
+        }
+
+        fun subReal(a: Int, b: Int): Int {
+            return a - b
+        }
+```
+&emsp;输出
+```text
+        sum resuslt is 3
+        sum resuslt is -1
+```
+&emsp;(5)中缀表示法
+
+&emsp;一个方法满足一下三个条件：
+* &emsp;是成员函数或扩展函数
+* &emsp;函数只有一个入参
+* &emsp;`fun`使用`infix`关键字标注
+&emsp;我们就可以写中缀表达式了，即：
+```text
+        调用对象 方法名 入参
+```
+示例：
+```Kotlin
+        fun addition_isCorrect() {
+            this doPrint "hahah"
+            println("int(1)-plus1(2) -> ${1 plus1 2}")
+        }
+        
+        ...
+        
+        infix fun doPrint(msg: String) {
+            println(msg)
+        }
+
+        infix fun Int.plus1(value: Int): Int {
+            return this + value + 1
+        }
+```
+输出：
+```text
+        hahah
+        int(1)-plus1(2) -> 4
+```
 
 c)静态变量
 		类似于java的static变量，可以使用伴随变量，关键字为companion object
