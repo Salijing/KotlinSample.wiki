@@ -120,3 +120,23 @@
 ```Kotlin
     msg is null, isNull -> true
 ```
+## 4.类型转换
+&emsp;今天看到个类型转换的处理,**`as?`**,如下：
+```Kotlin
+    var variable4: String = "我不可以为空的"
+    val aInt: Int = variable4 as Int
+    println("aInt is $aInt")
+```
+&emsp;编译报错：`java.lang.ClassCastException: java.lang.String cannot be cast to java.lang.Integer`，我们修改下：
+```Kotlin
+    var variable4: String = "我不可以为空的"
+    val aInt: Int? = variable4 as? Int
+    println("aInt is $aInt")
+```
+&emsp;输出：
+```Kotlin
+    aInt is null
+```
+&emsp;编译通过了，转换后返回的是空。这里解释下：
+
+&emsp;**首先,`as?`转换失败后返回空，不会报错；其次，由于可能返回空，就决定了接收的变量允许为空，`val aInt: Int?`**
