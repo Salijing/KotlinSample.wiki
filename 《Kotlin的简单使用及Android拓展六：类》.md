@@ -114,13 +114,27 @@
         ...
     }
 ```
- &emsp;若类中没有多余的内容，可以去除`{}`代码块。
-var dataDemo = dataDemo(“data1”,1)
-println(dataDame.data1) 
-println(dataDame.data2)
-		b)可以使用copy生成新的对象
-如var dataDemo = dataDemo(“data1”,1)
-var dataDemo2 = dataDemo.copy(data1 = “data1Copy”)
+&emsp;若类中没有多余的内容，可以去除`{}`代码块。使用时:
+```Kotlin
+    var cons = DataClassSample(1, 10, "A")
+    println("cons int1 is ${cons.int1}")
+    cons.int1 = 2
+    println("cons int1 is ${cons.int1}")
+```
+&emsp;输出：
+```Kotlin
+    cons int1 is 1
+    cons int1 is 2
+```
+###  &emsp;(2)生成新的对象
+&emsp;使用`copy`生成新的对象,如：
+```Kotlin
+    println("cons string1 is ${cons.string1}")
+    var cons1 = cons.copy()
+    println("cons copy1-string1 is ${cons1.string1}")
+    var cons2 = cons.copy(string1 = "B")
+    println("cons copy2-string1 is ${cons2.string1}")
+```
 	拷贝了第一个DataDemo对象然后只修改了 data1的属性而没有
 修改这个对象的其它状态，生成新的对象
 		c) 映射
