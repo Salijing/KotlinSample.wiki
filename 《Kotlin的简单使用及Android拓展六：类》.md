@@ -283,9 +283,58 @@
     Values-A-label is isA
 ```
 &emsp;如果枚举类对象名称不存在`Values.valueOf("FF")`,就会报错：`java.lang.IllegalArgumentException: No enum constant dev.chall.kotlindemo.important.Values.FF`
+## 5.密封类
+&emsp;使用关键字`sealed`修饰类（这个类让我是操碎了心啊，看了好久，久久不能平静，看不懂啊！)。先看个例子：
+```Kotlin
+    sealed class Original {
+        open var flag = 1
+        open fun A() {}
+    }
+```
+&emsp;就和一般的类使用就好了。
+### &emsp;注意以下几个点：
+* &emsp;使用`sealed`修饰的类可以被继承（不需要使用`open`）
+* &emsp;继承`sealed`类的子类必须要和它在同一个文件内（使用时不需要），子类的子类就不需要了
+&emsp;示例：
+```Kotlin
+    //子类必须和Original类在同一个文件
+    class First : Original() {
+        override fun A() {}
+    }
 
-3)强烈支持Lambdas，但是要等我之后研究了再说T.T
-4)内部类
+    class Second : Original() {
+        override var flag: Int = 2
+    }
+```
+&emsp;如果不在同一个文件：`This type is sealed, so it can be inherited by only its own nested classes or objects`
+
+&emsp;之后看到了这样一句对该修饰符的描述："使用密封类的关键好处在于使用 when 表达式 的时候，如果能够验证语句覆盖了所有情况，就不需要为该语句再添加一个 else 子句了。"（我就呵呵了，哎，估计我以后很少用到这个类吧）。具体用法如下：
+```Kotlin
+    fun sealed(orig: Original) {
+        when (orig) {
+            is First -> println("is First")
+            is Third -> println("is Third")
+        }
+    }
+
+    ...
+
+    sealed(First())
+```
+&emsp;输出：
+```text
+    is First
+```
+## 6. 泛型
+
+
+## 7. 内部类
 直接定义的内部类是不能访问外部类的成员的，but，我们可以使用inner对相关的内部类进行修饰即可
-5)接口
+
+
+## 8. 接口
+## 9. 抽象类
+## 10. 委托
+
 使用interface进行修饰，强大的是，其中可以定义具体的方法的具体实现，这是和java比较大的区别
+3)强烈支持Lambdas，但是要等我之后研究了再说T.T
