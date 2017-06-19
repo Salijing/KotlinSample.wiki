@@ -126,20 +126,97 @@
     cons int1 is 1
     cons int1 is 2
 ```
-###  &emsp;(2)生成新的对象
+###  &emsp;(2)对象的复制
 &emsp;使用`copy`生成新的对象,如：
 ```Kotlin
     println("cons string1 is ${cons.string1}")
     var cons1 = cons.copy()
-    println("cons copy1-string1 is ${cons1.string1}")
-    var cons2 = cons.copy(string1 = "B")
-    println("cons copy2-string1 is ${cons2.string1}")
+    println("cons1 copy1-string1 is ${cons1.string1}")
 ```
-	拷贝了第一个DataDemo对象然后只修改了 data1的属性而没有
-修改这个对象的其它状态，生成新的对象
-		c) 映射
-			映射对象的每一个属性到一个变量中,即多声明
-			如val (date1, date2) = dataDemo
+&emsp;输出：
+```Kotlin
+    cons string1 is A
+    cons copy1-string1 is A
+```
+&emsp;这样就将`cons`的内容就拷贝到了新的对象`cons1`中了。我们也可以copy的同时对其修改某些属性：
+```Kotlin
+    println("cons string1 is ${cons.string1}")
+    var cons2 = cons.copy(string1 = "B")
+    println("cons2 copy2-string1 is ${cons2.string1}")
+```
+&emsp;输出：
+```text
+    cons string1 is A
+    cons2 copy2-string1 is B
+```
+&emsp;这样复制的新的对象`cons2`的`string1`的属性就改变了。
+
+###  &emsp;(3)映射
+&emsp;映射对象的每一个属性到一个变量中,即多声明,如:
+```Kotlin
+    val (int1, int2, string1) = cons
+    println("values is $int1 ,$int2 ,$string1")
+```
+&emsp;输出：
+```text
+    values is 2 ,10 ,A
+```
+&emsp;也可以输出部分数据（输出是从左到右）：
+```Kotlin
+    val (int1, int2: Int) = cons
+```
+&emsp;这样是Ok的，但是：
+```Kotlin
+    val (int1, string1: String) = cons
+```
+&emsp;报错：`'component2()' function returns 'Int', but 'String' is expected`，因为从左到右，是Int-Int-String，类型不一致了。
+
+&emsp;那么这里说个牛掰的符号`_`,作为省略符，如：
+```kotlin
+    val (int1, _, string1: String) = cons
+    println("values is $int1  ,$string1")
+```
+&emsp;输出：
+```text
+    values is 2  ,A
+```
+###  &emsp;(4)Kotlin内置
+&emsp;Kotlin提供了数据类的同时也给了我们两个标准的数据类：``和``
+```Kotlin
+    var mPair = Pair<String, Int>("first", 101)
+    println("mPair is ${mPair.first},${mPair.second}")
+    var mTriple = Triple<String, Boolean, Double>("first", false, 2.0)
+    println("mTriple is ${mTriple.first},${mTriple.second},${mTriple.third}")
+```
+&emsp;输出：
+```text
+    mPair is first,101
+    mTriple is first,false,2.0
+```
+## 4.枚举类
+###  &emsp;(1)声明
+使用关键字`enum`修饰枚举类，对象以`,`分割，结尾以`;`结尾，如：
+```Kotlin
+    enum class Simple {
+        EnumA, EnumB, EnumC;
+    }
+
+    enum class Simple1(index: Int) {
+        EnumD(1), EnumE(2), EnumF(3);
+    }
+```
+&emsp;`EnumA, EnumB, EnumC`即为枚举类`Simple`的对象，你没看错，就是对象，我看了好久才明白。这里相当于：
+```Kotlin
+   EnumA = Simple() 
+   EnumB = Simple() 
+   EnumC = Simple() 
+   EnumD = Simple1(1) 
+   EnumE = Simple1(2) 
+   EnumF = Simple1(3) 
+```
+###  &emsp;(2)重载
+&emsp;数据类可以重载其中的方法和变量的就和类的重载一样
+
 3)强烈支持Lambdas，但是要等我之后研究了再说T.T
 4)内部类
 直接定义的内部类是不能访问外部类的成员的，but，我们可以使用inner对相关的内部类进行修饰即可
