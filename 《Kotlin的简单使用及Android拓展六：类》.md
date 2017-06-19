@@ -215,7 +215,74 @@
    EnumF = Simple1(3) 
 ```
 ###  &emsp;(2)重载
-&emsp;数据类可以重载其中的方法和变量的就和类的重载一样
+&emsp;数据类可以重载其中的方法和变量的就和类的重载一样（`open`->`override`）
+```Kotlin
+    enum class Values() {
+        //声明A\B\C三个对象哦
+        A {
+            //重写变量
+            override var label = "isA"
+        },
+        B {
+            //重写方法
+            override fun testEnum() {
+                println("欢欢喜喜过大年")
+            }
+        },
+        C;
+
+        open var label = "unknown"
+        open fun testEnum() {
+            println("无语")
+        }
+    }
+    ...
+
+    println("A-label is ${Values.A.label}")
+    println("B-label is ${Values.B.label}")
+    Values.B.label = "tellME"
+    println("B-label changed-> ${Values.B.label}")
+    Values.A.testEnum()
+    Values.B.testEnum()
+}
+```
+&emsp;输出：
+```text
+    A-label is isA
+    B-label is unknown
+    B-label changed-> tellME
+    无语
+    欢欢喜喜过大年
+```
+&emsp;`A,B,C`就是对象，该怎么用就怎么用。
+###  &emsp;(3)内置方法
+&emsp;枚举类提供有`valueOf`和`values`两个方法
+
+&emsp;a)`values`
+
+&emsp;用于获取枚举类对象名和序号的列表，如：
+```Kotlin
+    Values.values().forEach {
+        println("name is "+it.name + ";ordinal is " + it.ordinal)
+    }
+```
+&emsp;输出：
+```text
+    name is A;ordinal is 0
+    name is B;ordinal is 1
+    name is C;ordinal is 2
+```
+&emsp;b)`valueOf`
+
+&emsp;通过枚举类**对象名称**获取枚举类对象，如：
+```Kotlin
+    println("Values-A-label is "+Values.valueOf("A").label)
+```
+&emsp;输出：
+```text
+    Values-A-label is isA
+```
+&emsp;如果枚举类对象名称不存在`Values.valueOf("FF")`,就会报错：`java.lang.IllegalArgumentException: No enum constant dev.chall.kotlindemo.important.Values.FF`
 
 3)强烈支持Lambdas，但是要等我之后研究了再说T.T
 4)内部类
