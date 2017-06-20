@@ -466,8 +466,19 @@
     }
 ```
 
-&emsp;当我们要有多个约束条件，咋个整？这里提供给了方式处理这种情形:使用关键字`when`：
+&emsp;当我们要有多个约束条件，咋个整？这里提供给了方式处理这种情形:使用关键字`where`,以`,`分割：
 ```Kotlin
+    fun <T> printlnInfo2(value: T)
+            where T : Cloneable, T : Comparable<*> {
+        println("value is $value")
+    }
+    
+    class GenericWhere<T>()
+    where T : Cloneable, T : Comparable<*> {
+        fun test(s: T) {
+            println("show info " + s.toString())
+        }
+    }
 ```
 
 
