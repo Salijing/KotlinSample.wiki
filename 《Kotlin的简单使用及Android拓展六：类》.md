@@ -492,12 +492,151 @@
 
 
 ## 7. 内部类
-直接定义的内部类是不能访问外部类的成员的，but，我们可以使用inner对相关的内部类进行修饰即可
+&emsp;这个就没啥好讲的了：类里面写个类，叫做”累不累“，哈哈哈。注意一点就好了：**直接定义的内部类是不能访问外部类的成员的，but，我们可以使用inner对相关的内部类进行修饰即可**
+```Kotlin
+    class InnerAndReflectDemo(context: Context?) : ViewGroup(context) {
 
+        ...
 
+        inner class testInnerClass() {
+
+        }
+    }
+```
 ## 8. 接口
+&emsp;接口的定义大体和java一致，都使用关键字`interface`进行修饰，如：
+```Kotlin
+    interface InterfaceDemo {
+        fun execute()
+    }
+```
+&emsp;强大的是，其中可以定义具体的方法的具体实现，这是和java（8之前）比较大的区别：
+```Kotlin
+    interface InterfaceDemo {
+        fun execute()
+
+        //可以拥有具体实现
+        fun execute(type: Int) {
+            print("")
+        }
+    }
+```
+&emsp;实际使用中你会发现，没有办法想java那样定义变量：
+```Kotlim
+    interface InterfaceDemo {
+        var variable1 = 1
+    }
+```
+&emsp;error:`Property initializers are not allowed in interfaces`,不允许在接口中初始化。
+```Kotlin
+interface InterfaceDemo {
+    var variable1: Int
+}
+```
+&emsp;这是什么鬼？这样就Ok了?这个变量怎么用，我要申明怎么办呢？
+```Kotlin
+    interface InterfaceDemo {
+
+        companion object {
+            var variable2 = 2
+            val variable3 = "AAA"
+        }
+
+       var variable1: Int
+
+        fun execute()
+
+        //可以拥有具体实现
+        fun execute(type: Int) {
+        print("is InterfaceDemo-execute，variable1 is "+variable1)
+        }
+    }
+
+    class extendInterface(override var variable1: Int) : InterfaceDemo {
+
+        override fun execute() {
+            InterfaceDemo.variable2 = 3
+            //InterfaceDemo.variable3 =""
+        }
+    }
+```
+&emsp;就上面的代码分析下：
+* &emsp;继承的方法和类如果使用需要使用`override`修饰
+* &emsp;接口中`variable1`，属于类变量且只做了声明。其作为子类的初始化参数被继承重载
+* &emsp;接口中声明并作初始化的类变量需要定义成伴随变量`companion object`，`var`修饰的可以重载，`val`则相当于`public static final`
+* &emsp;一个类可以继承多个接口（下面会说下）
+ 
+&emsp;看下多接口继承。
+
+&emsp;java中继承如下：
+```java
+    interface A {
+        void A();
+    }
+
+    interface V {
+        void A();
+    }
+
+    class C implements A,V{
+
+        @Override
+        public void A() {
+            
+        }
+    }
+```
+&emsp;那么在Kotlin中也是这样吗？
+```Kotlin
+    interface InterfaceDemo {
+        var variable1: Int
+
+        //可以拥有具体实现
+        fun execute(type: Int) {
+            println("is InterfaceDemo-execute，variable1 is "+variable1)
+        }
+    }
+
+    interface InterfaceMore {
+        var variable1: Int
+        var variable2: Int
+
+        //可以拥有具体实现
+        fun execute(type: Int) {
+            println("is InterfaceMore-execute ，variable1 is" + variable1 + "，variable2 is" + variable2)
+        }
+    }
+
+    class MoreImpl(override var variable1: Int, override var variable2: Int) : InterfaceDemo, InterfaceMore {
+        override fun execute(type: Int) {
+        }
+    }
+
+    ...
+
+     MoreImpl(1, -1)
+```
+&emsp;感觉就是合并，没有多大区别。如果需要父类的方法功能实现：
+```Kotlin
+    class MoreImpl(override var variable1: Int, override var variable2: Int) : InterfaceDemo, InterfaceMore {
+        override fun execute(type: Int) {
+            super<InterfaceDemo>.execute(type)
+            super<InterfaceMore>.execute(type)
+        }
+    }
+
+    ...
+
+     MoreImpl(1, -1).execute(101)
+```
+&emsp;输出：
+```text
+    is InterfaceDemo-execute，variable1 is 1
+    is InterfaceMore-execute ，variable1 is1，variable2 is-1
+```
+**明天接着更，呱呱呱~~**
 ## 9. 抽象类
 ## 10. 委托
 
-使用interface进行修饰，强大的是，其中可以定义具体的方法的具体实现，这是和java比较大的区别
+使用interface进行修饰，
 3)强烈支持Lambdas，但是要等我之后研究了再说T.T
