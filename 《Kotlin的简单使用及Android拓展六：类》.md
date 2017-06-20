@@ -326,6 +326,158 @@
     is First
 ```
 ## 6. 泛型
+&emsp;我现在看到的就是:类泛型和方法泛型。接下来说的其实也不是依据这个来说的，哈哈哈
+### &emsp;(1)一般形式
+&emsp;(a)类
+```Kotlin
+    Generic<Array<String>>().test(arrayOf("a", "b"))
+    
+    ...
+    
+    class Generic<T>() {
+        fun test(s: T) {
+            println(s.toString())
+        }
+    }
+```
+&emsp;输出：
+```text
+    show info [Ljava.lang.String;@4cdf35a9
+```
+&emsp;(b)方法
+```Kotlin
+    printlnInfo<String>("hahha")
+    
+    ...
+    
+    fun <T> printlnInfo(value: T) {
+        println("value is $value")
+    }
+```
+&emsp;输出：
+```text
+    value is hahha
+```
+### &emsp;(2)型变
+&emsp;说白了就是冗余转换，分为声明和使用两种（类声明/方法使用）
+
+&emsp;在说之前先介绍下两个关键字`in`、`out`
+* &emsp;`in`：父类到子类；方法中只可作入参
+* &emsp;`out`：子类到父类；方法中只可作出参
+
+&emsp;(a)声明
+
+&emsp;示例
+```Kotlin
+    abstract class AbstractOut<T> {
+        //只可作为出参（当然可以不返回）
+        abstract fun returnT(): T
+    }
+
+    abstract class AbstractIn<T> {
+        //只可作为入参
+        abstract fun inputT(value: T)
+    }
+
+    ...
+
+    fun testInOut(testOut: AbstractOut<String>, testIn: AbstractIn<Any>) {
+        var doOut: AbstractOut<Any> = testOut
+        var doIn: AbstractIn<String> = testIn
+    }
+```
+&emsp;报错：类型不匹配
+```text
+    Type mismatch: inferred type is GenericDemo.AbstractOut<String> but GenericDemo.AbstractOut<Any> was expected
+    Type mismatch: inferred type is GenericDemo.AbstractIn<Any> but GenericDemo.AbstractIn<String> was expected
+```
+&emsp;但是我真的要这样使用，例如将String作为Any（父类）使用，为什么不行呢？为了安全。这样我们就有了规避这种安全的方法,**在类声明时使用`in`和`out`**：
+```Kotlin
+    abstract class AbstractOut<out T> {
+    }
+
+    abstract class AbstractIn<in T> {
+    }
+```
+&emsp;(2)使用
+```Kotlin
+    var from = arrayOfNulls<Any>(5)
+    var to = arrayOf("a", "b")
+    copy(from, to)
+    println("from: 0->${from[0]} ;1-> ${from[1]}")
+    ...
+   
+    fun copy(from: Array<Any?>, to: Array<Any>) {
+        for (i in 0 until Math.min(from.size, to.size)) {
+            from[i] = to[i]
+        }
+    }  
+```
+&emsp; String->Any报错：`Type mismatch: inferred type is Array<String> but Array<Any> was expected`,我们使用`in/out`,如下：
+```Kotlin
+    fun copy(from: Array<Any?>, to: Array<out Any>) {
+        ...
+    }
+```
+&emsp; 输出：
+```text
+    from: 0->a ;1-> b
+```
+### &emsp;(3)Star-projections
+&emsp;使用修饰符`*`,其实就是代表任意，如：
+```Kotlin
+    fun testInOutStar(testOut: AbstractOut<String>, testIn: AbstractIn<Any>) {
+        var doOut: AbstractOut<*> = testOut
+        var doIn: AbstractIn<*> = testIn
+    }
+```
+&emsp;就像是如下一样：
+```Kotlin
+    fun testInOutStar(testOut: AbstractOut<String>, testIn: AbstractIn<Any>) {
+        var doOut:AbstractOut<String> = testOut
+        var doIn: AbstractOut<String> = testIn
+    }
+```
+&emsp;跟显著的例子就像是java中使用`List`一样：
+```Java
+    ArrayList mList = new ArrayList<String>();
+```
+&emsp;不需要指定。这个例子举得不恰当，但是使用起来感觉很像。
+
+### &emsp;(4)泛型约束
+```Kotlin
+    Generic<String>().test("12345671")//OK
+    Generic<Array<String>>().test(arrayOf("a", "b"))//Not ok
+
+    ...
+
+    class Generic<T:String>() {
+        fun test(s: T) {
+            println("show info " + s.toString())
+        }
+    }
+```
+&emsp;`Generic`只接受`String`及其子类，所以报错：`Type argument is not within its bounds: should be subtype of 'String'`.
+
+&emsp;当然方法也同样适用：
+```Kotlin
+    fun <T : String> printlnInfo(value: T) {
+        println("value is $value")
+    }
+```
+
+&emsp;当我们要有多个约束条件，咋个整？这里提供给了方式处理这种情形:使用关键字`when`：
+```Kotlin
+```
+
+
+### 总结下in/out
+<pre>
+                        父 类
+         out             ↑↓          方法：T只可作为入参
+ 方法：T只可作为出参.      ↑↓         in
+                        子 类
+</pre>
 
 
 ## 7. 内部类
