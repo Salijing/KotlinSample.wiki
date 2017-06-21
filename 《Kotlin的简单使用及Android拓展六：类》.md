@@ -552,17 +552,24 @@ interface InterfaceDemo {
         }
     }
 
-    class extendInterface(override var variable1: Int) : InterfaceDemo {
+    class ImplInterface(override var variable1: Int) : InterfaceDemo {
 
         override fun execute() {
             InterfaceDemo.variable2 = 3
             //InterfaceDemo.variable3 =""
         }
     }
+
+    class ImplInterface1() : InterfaceDemo {
+        override var variable1: Int=1
+
+        override fun execute() {
+        }
+    }
 ```
 &emsp;就上面的代码分析下：
 * &emsp;继承的方法和类如果使用需要使用`override`修饰
-* &emsp;接口中`variable1`，属于类变量且只做了声明。其作为子类的初始化参数被继承重载
+* &emsp;接口中`variable1`，属于类变量且只做了声明。其作为子类的初始化参数被继承重载（入口初始化或继承初始化）
 * &emsp;接口中声明并作初始化的类变量需要定义成伴随变量`companion object`，`var`修饰的可以重载，`val`则相当于`public static final`
 * &emsp;一个类可以继承多个接口（下面会说下）
  
@@ -636,7 +643,103 @@ interface InterfaceDemo {
 ```
 **明天接着更，呱呱呱~~**
 ## 9. 抽象类
-## 10. 委托
+&emsp;使用关键字`abstract`进行修饰，和java类似
+```Kotlin
+    /**
+     * Created by chall on 2017/6/21.
+    */
+    abstract class AbstractDemo {
+        abstract fun <T : String> abstractFun(values: String = "", name: T): Int
 
+        fun normalFun() {
+
+        }
+    }
+```
+## 11. 对象表达式
+对我来说，遇到这个概念好新奇呀。其实他就类似与java的匿名内部类的使用。
+### &emsp;(1)关键字
+&emsp;使用关键字`object`修饰，可继承抽象类或实现接口，也可以啥也不做，就像自定义个类实现对象
+
+### &emsp;(2)使用
+&emsp;a)简单使用
+```Kotlin
+    fun testObject() {
+        var onlyObjectIn= object {
+            var valueString = "text"
+            var valueInt = -1
+
+            fun onlyPrintln(): Unit {
+                println("打给你看看~")
+            }
+        }
+
+        println("valueString is ${onlyObjectIn.valueString}, valueInt is ${onlyObjectIn.valueInt}")
+        onlyObjectIn.onlyPrintln()
+    }
+```
+&emsp;输出：
+```text
+    valueString is text, valueInt is -1
+    打给你看看~
+```
+&emsp;这里就是生成了一个匿名类的对象并调用，是吧。
+***
+&emsp;衍生一下：
+```Kotlin
+    class ObjectDemo {
+        var onlyObjectOut = object {
+            var valueInt = -1
+        }
+
+        @Test
+        fun testObject() {
+            println("onlyObjectOut.valueInt is "+onlyObjectOut.valueInt)
+        }
+    }
+```
+&emsp;直接就报错了：`Unresolved reference: valueInt`，这是为毛?**Kotlin中所有的类都是派生自`Any`。当`object`不作为局部变量/私有全局变量/私有方法返回时：当`object`未指定超类，在引用时返回的对象是`Any`；当`object`拥有超类，在引用时返回的对象是超类(多个就是超类合体)对象，其自身的属性和方法也是无法引用的**
+&emsp;a)局部变量
+
+&emsp;作为局部变量使用上面已经说过，不再说了
+
+&emsp;b)全局变量
+```Kotlin
+    class ObjectDemo {
+
+        var onlyObjectOutPublic = object : InterfaceObject {
+            var valueInt = -1
+        }
+
+        internal var onlyObjectOutInternal = object : InterfaceObject {
+            var valueInt = -1
+        }
+
+        protected var onlyObjectOutProtected= object : InterfaceObject {
+            var valueInt = -1
+        }
+
+        private var onlyObjectOutPrivate = object : InterfaceObject {
+            var valueInt = -1
+        }
+
+        @Test
+        fun testObject() {
+            onlyObjectOutPrivate.valueInt
+            onlyObjectOutProtected.valueInt//error:Unresolved reference: valueInt
+            onlyObjectOutInternal.valueInt//error:Unresolved reference: valueInt
+            onlyObjectOutPublic.valueInt//error:Unresolved reference: valueInt
+        }
+    }
+```
+&emsp;由上**只有私有全局变量才可以**
+&emsp;c)方法返回
+```Kotlin
+
+```
+
+
+
+## 10. 委托
 使用interface进行修饰，
 3)强烈支持Lambdas，但是要等我之后研究了再说T.T
