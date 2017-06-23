@@ -725,7 +725,7 @@ interface InterfaceDemo {
 
         @Test
         fun testObject() {
-            onlyObjectOutPrivate.valueInt
+            onlyObjectOutPrivate.valueInt//OK
             onlyObjectOutProtected.valueInt//error:Unresolved reference: valueInt
             onlyObjectOutInternal.valueInt//error:Unresolved reference: valueInt
             onlyObjectOutPublic.valueInt//error:Unresolved reference: valueInt
@@ -735,8 +735,34 @@ interface InterfaceDemo {
 &emsp;由上**只有私有全局变量才可以**
 &emsp;c)方法返回
 ```Kotlin
+    class ObjectDemo {
 
+        fun getObjectPublic() = object : InterfaceObject {
+            var valueInt = -1
+        }
+
+        internal fun getObjectInternal() = object : InterfaceObject {
+            var valueInt = -1
+        }
+
+        protected fun getObjectProtected() = object : InterfaceObject {
+            var valueInt = -1
+        }
+
+        private fun getObjectPrivate() = object : InterfaceObject {
+            var valueInt = -1
+        }
+
+        @Test
+        fun testObject() {
+            getObjectPrivate().valueInt//OK
+            getObjectProtected().valueInt//error:Unresolved reference: valueInt
+            getObjectInternal().valueInt//error:Unresolved reference: valueInt
+            getObjectPublic().valueInt//error:Unresolved reference: valueInt
+        }
+    }
 ```
+&emsp;由上**只有私有方法返回才可以**
 
 
 
