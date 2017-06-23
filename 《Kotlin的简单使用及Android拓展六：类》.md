@@ -765,7 +765,7 @@ interface InterfaceDemo {
 ```
 &emsp;由上**只有私有方法返回才可以**
 ### &emsp;(3)对象类
-&emsp;所谓的对象类就是单例，**使用关键字`object`修饰的变量名称（觉得叫类更为确切）-定义对象类。可以通过对象类直接调用其中非`private`修饰的变量或方法（注意`object`中不支持`protected`）。其不可在函数内和匿名内部类中定义。**
+&emsp;所谓的对象类就是**单例**，**使用关键字`object`修饰的变量名称（觉得叫类更为确切）-定义对象类。可以通过对象类直接调用其中非`private`修饰的变量或方法（注意`object`中不支持`protected`）。其不可在函数内和匿名内部类中定义。**
 ```Kotlin
     class ObjectDemo {
     
@@ -832,7 +832,11 @@ interface InterfaceDemo {
     ===testObjectInAbstractInClass===
     ===testObjectVarInTopFile===
 ```
+### &emsp;(3)特殊用法
+&emsp;记不记得之前说的`companion object`，其在类中修饰可作为`static`使用，当然，其内的方法和变量也可被其子类继承（访问修饰符允许的前提下），这里就不再说了。
 
-## 10. 委托
+**这篇写的有点长，有点累，缓缓我继续写委托**
+
+## 12. 委托
 使用interface进行修饰，
 3)强烈支持Lambdas，但是要等我之后研究了再说T.T
