@@ -733,6 +733,7 @@ interface InterfaceDemo {
     }
 ```
 &emsp;由上**只有私有全局变量才可以**
+
 &emsp;c)方法返回
 ```Kotlin
     class ObjectDemo {
@@ -763,8 +764,74 @@ interface InterfaceDemo {
     }
 ```
 &emsp;由上**只有私有方法返回才可以**
-
-
+### &emsp;(3)对象类
+&emsp;所谓的对象类就是单例，**使用关键字`object`修饰的变量名称（觉得叫类更为确切）-定义对象类。可以通过对象类直接调用其中非`private`修饰的变量或方法（注意`object`中不支持`protected`）。其不可在函数内和匿名内部类中定义。**
+```Kotlin
+    class ObjectDemo {
+    
+        @Test
+        fun testObject() {
+            //局部变量
+            var onlyObjectIn = object {
+                  //匿名内部类内不可声明对象变量
+    //            object TestObjectInObject {
+    //                fun doPrintln() {
+    //                    println("===testObjectVarInTopClass===")
+    //                }
+    //            }
+            }
+    
+            //方法/函数内不可声明对象变量
+    //        object TestObjectVarInMethod {
+    //
+    //        }
+            TestObjectVarInTopFile.doPrintln();
+            InterfaceObject.TestObjectInInterfaceInClass.doPrintln();
+            AbstractObject.TestObjectInAbstractInClass.doPrintln();
+            TestObjectVarInTopFile.doPrintln();
+        }
+        
+        //类成员可以定义对象类
+        object TestObjectVarInTopClass {
+            fun doPrintln() {
+                println("===testObjectVarInTopClass===")
+            }
+        }
+    
+    
+        interface InterfaceObject {
+            //接口中可以定义对象类
+            object TestObjectInInterfaceInClass {
+                fun doPrintln() {
+                    println("===testObjectInInterfaceInClass===")
+                }
+            }
+        }
+    
+        abstract class AbstractObject {
+            //抽象类中可以定义对象类
+            object TestObjectInAbstractInClass {
+                fun doPrintln() {
+                    println("===testObjectInAbstractInClass===")
+                }
+            }
+        }
+    }
+    //文件顶层可以定义对象类
+    object TestObjectVarInTopFile {
+        fun doPrintln() {
+            println("===testObjectVarInTopFile===")
+        }
+    
+    }
+```
+&emsp;输出：
+```text
+    ===testObjectVarInTopFile===
+    ===testObjectInInterfaceInClass===
+    ===testObjectInAbstractInClass===
+    ===testObjectVarInTopFile===
+```
 
 ## 10. 委托
 使用interface进行修饰，
