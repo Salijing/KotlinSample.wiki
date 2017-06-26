@@ -847,9 +847,11 @@ interface InterfaceDemo {
 ### (1)类委托
 &emsp;就是一个类的事情可以通过另外一个类去做
 
-&emsp;使用规则：子类继承父类（**接口`interface`**），使用关键字`by`委托实现父类的对象干活:
+&emsp;使用规则：子类继承父类（**接口`interface`**），使用关键字`by`委托实现父类的对象干活（干的是父类接口中有的话噻）:
 
 &emsp;**`[open] [abstract] class [<T>] 类名 (参数列表) : 接口父类 by 接口父类对象，接口父类 by 接口父类对象...`**
+
+&emsp;a)简单的小例子
 
 &emsp;见示例：
 ```Kotlin
@@ -890,6 +892,103 @@ interface InterfaceDemo {
 &emsp;简单的解释下：`DelegateInterface`接口有两个子类：`ToDelegateImpl`和`NormalDelegateImpl`,`NormalDelegateImpl`可以复用`ToDelegateImpl`中的`printSomething`,但是通过`by toImpl`实际相当于将`NormalDelegateImpl`中实现接口的方法指定成`ToDelegateImpl`对象（`DelegateInterface `对象）的方法（即委托）。那么，我们只想委托`printSomething`，所以要自定义`sayHello`方法。
 
 &emsp;还有个记忆的方法：为什么只能指定接口去处理委托，其他的不行吗？看这里`: DelegateInterface by toImpl`,如果`DelegateInterface`非接口,写法就是`: DelegateInterface() by toImpl`,直接报错了。（这里只是方便记忆类委托只能通过接口，没别的意思。通过接口有个好处，对类的委托功能容易理解和管理）。
+
+&emsp;b)委托类及对象
+
+&emsp;通过上面说的我们知道，需要通过关键字`by`指定委托类对象（接口父类或继承其的对象）。其中，继承类除了可以是上面的实现类，也可以是抽象类，如：
+```Kotiln
+    var abs = object : NormalDelegateImplAbstact(ToDelegateImpl()) {
+        override fun smile() {
+        }
+    }
+    abs.printSomething();
+    abs.sayHello()
+
+    ...
+
+    open abstract class NormalDelegateImplAbstact(toImpl: ToDelegateImpl) : DelegateInterface by toImpl {
+
+        override fun sayHello() {
+            println("sayHello：我没有使用委托！")
+        }
+
+        abstract fun smile()
+    }
+```
+&emsp;输出：
+```text
+    printSomething：我是被委托做输出操作的！
+    sayHello：我没有使用委托！
+```
+&emsp;当然也可以使用继承类/抽象类的子类：
+```Kotlin
+    var extendAbs = ExtendAbs()
+    extendAbs.printSomething();
+    extendAbs.sayHello()
+    extendAbs.smile()
+
+    ...
+
+    class ExtendAbs() : NormalDelegateImplAbstact(ToDelegateImpl()) {
+        override fun smile() {
+            println("see -> smile")
+        }
+    }
+```
+&emsp;输出：
+```text
+    printSomething：我是被委托做输出操作的！
+    sayHello：我没有使用委托！
+    see -> smile
+```
+&emsp;对象可以在类声明处带入，亦可以主动生成，只要能指定对象`by`就行。
+
+&emsp;c)多个委托
+
+&emsp;具体使用过程中，我们可能需要多个委托（很像java中的多个接口的实现）。如:
+```Kotlin
+    var normal = NormalDelegateImpl(ToDelegateImpl())
+    normal.printSomething()
+    normal.sayHello()
+    normal.doPrintln("大王叫我来巡山！")
+
+    ...
+
+    interface DelegateInterface {
+        fun printSomething()
+        fun sayHello()
+    }
+
+    interface DelegateInterfaceSecond {
+        fun sayHello()
+        fun doPrintln(msg: String)
+    }
+
+    class ToDelegateImpl : DelegateInterface {
+        override fun printSomething() {
+            println("printSomething：我是被委托做输出操作的！")
+        }
+
+        override fun sayHello() {
+            println("ToDelegateImpl-sayHello：我是被委托做输出操作的！")
+        }
+    }
+
+    class ToDelegateSecondImpl : DelegateInterfaceSecond {
+        override fun sayHello() {
+            TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
+        }
+
+        override fun doPrintln(msg: String) {
+            println("doPrintln(被委托)：$msg")
+        }
+    }
+
+    class NormalDelegateImpl(toImpl: ToDelegateImpl) : DelegateInterface by toImpl, DelegateInterfaceSecond by ToDelegateSecondImpl() {
+    }
+```
+&emsp;觉得Ok不Ok？-------------------------------不OK。按照之前的写法，按理是没有问题的啊。Error：`Class 'NormalDelegateImpl' must override public open fun sayHello(): Unit defined in dev.chall.kotlindemo.important.DelegateClassDemo.NormalDelegateImpl because it inherits many implementations of it`。因为委托类`NormalDelegateImpl`委托`sayHello`(父类接口方法)给被委托对象,但是被委托对象`DelegateInterface`和`DelegateInterfaceSecond`都拥有`sayHello`，这样就会产生冲突。这样就衍生了两种解决办法：（回家咯，明天再说，哈哈哈~~）
+
 
 
 
