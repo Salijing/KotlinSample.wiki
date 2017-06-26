@@ -835,10 +835,62 @@ interface InterfaceDemo {
 ### &emsp;(3)特殊用法
 &emsp;记不记得之前说的`companion object`，其在类中修饰可作为`static`使用，当然，其内的方法和变量也可被其子类继承（访问修饰符允许的前提下），这里就不再说了。
 
-**2017/6/26 补充**：伴随变量是不会被继承重写的，它们的使用时**类名.变量名/方法名**
+**2017/6/26 补充**：伴随变量是不会被继承重写的，它们的使用方式:**类名.变量名/方法名**
 
 **这篇写的有点长，有点累，缓缓我继续写委托**
 
 ## 12. 委托
-使用interface进行修饰，
+&emsp;所谓委托：
+* &emsp;是啥么？我麻烦你帮我去做一件事。
+* &emsp;有啥用？没啥用，都是把事情完成。
+* &emsp;为啥存在？主要目的是解耦。
+### (1)类委托
+&emsp;就是一个类的事情可以通过另外一个类去做
+
+&emsp;使用规则：子类继承父类（**接口`interface`**），使用关键字`by`委托实现父类的对象干活:
+
+&emsp;**`[open] [abstract] class [<T>] 类名 (参数列表) : 接口父类 by 接口父类对象，接口父类 by 接口父类对象...`**
+
+&emsp;见示例：
+```Kotlin
+    var normal = NormalDelegateImpl(ToDelegateImpl())
+    normal.printSomething()
+    normal.sayHello()
+    normal.doPrintln("大王叫我来巡山！")
+
+    ...
+
+    interface DelegateInterface {
+        fun printSomething()
+        fun sayHello()
+    }
+
+    class ToDelegateImpl : DelegateInterface {
+        override fun printSomething() {
+            println("printSomething：我是被委托做输出操作的！")
+        }
+
+        override fun sayHello() {
+            println("ToDelegateImpl-sayHello：我是被委托做输出操作的！")
+        }
+    }
+
+    class NormalDelegateImpl(toImpl: ToDelegateImpl) : DelegateInterface by toImpl{
+
+        override fun sayHello() {
+            println("sayHello：我没有使用委托！")
+        }
+    }
+```
+&emsp;输出：
+```text
+    printSomething：我是被委托做输出操作的！
+    sayHello：我没有使用委托！
+```
+&emsp;简单的解释下：`DelegateInterface`接口有两个子类：`ToDelegateImpl`和`NormalDelegateImpl`,`NormalDelegateImpl`可以复用`ToDelegateImpl`中的`printSomething`,但是通过`by toImpl`实际相当于将`NormalDelegateImpl`中实现接口的方法指定成`ToDelegateImpl`对象（`DelegateInterface `对象）的方法（即委托）。那么，我们只想委托`printSomething`，所以要自定义`sayHello`方法。
+
+&emsp;还有个记忆的方法：为什么只能指定接口去处理委托，其他的不行吗？看这里`: DelegateInterface by toImpl`,如果`DelegateInterface`非接口,写法就是`: DelegateInterface() by toImpl`,直接报错了。（这里只是方便记忆类委托只能通过接口，没别的意思。通过接口有个好处，对类的委托功能容易理解和管理）。
+
+
+
 3)强烈支持Lambdas，但是要等我之后研究了再说T.T
