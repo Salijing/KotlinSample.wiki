@@ -1210,10 +1210,70 @@ interface InterfaceDemo {
     testLazy1 is haha
 ```
 &emsp;指定三个线程调用，其中两个及时调用，导致`testLazy`初始化两次。
+### &emsp;另外请注意，`lazy`一个线程只能初始化一次，所以它是不可修改的->只能使用`val`修饰
 
 &emsp;**(12.2.2.2)监听委托**
 
-&emsp;当我们需要监听委托者变化（属性、值等）时，我们通过` var/val 委托者名称 [: 委托者类型] by Delegates.observable(初始化值){prop， old， new -> {TODO}}`
+&emsp;**当委托者变化（属性、值等）时，进行监听**，我们通过` var/val 委托者名称 [: 委托者类型] by Delegates.observable(初始化值){prop， old， new -> {TODO}}`，如：
+```Kotlin
+    var name: String by Delegates.observable("初始化") {
+        prop, old, new ->
+        println("old is  $old -> new is $new")
+    }
+    println(name)
+    name = "赋值"
+    println(name)
+```
+&emsp;输出：
+```text
+    初始化
+    old is  初始化 -> new is 赋值
+    赋值
+```
+&emsp;由上，当委托者发生变化（属性、值等：`prop`为变化后的最新属性，`old`为变化前的旧值,`new`为变化后的新值）后，通知我们可以做些操作，例如提示等等。但是无法拦截变化的操作，如果我们需要拦截怎么办？使用`Delegates.vetoable`代替`Delegates.observable`:
+```template
+    var/val 委托者名称 [: 委托者类型] by Delegates.vetoable(初始化值){
+        prop， old， new -> 
+            
+            ...
+
+            true/false//true：允许变化；false：不允许变化，保持原值
+    }
+```
+&emsp;看示例：
+```Kotlin
+    var nameVetoable: String by Delegates.vetoable("初始化") {
+        prop, old, new ->
+        println("new is $new ;old is $old")
+        true
+    }
+    println("nameVetoable is ${nameVetoable}")
+    nameVetoable = "赋值"
+    println("nameVetoable2 is ${nameVetoable}")
+```
+&emsp;输出：
+```text
+    nameVetoable is 初始化
+    new is 赋值 ;old is 初始化
+    nameVetoable2 is 赋值
+```
+
+```Kotlin
+    var nameVetoable: String by Delegates.vetoable("初始化") {
+        prop, old, new ->
+        println("new is $new ;old is $old")
+        false
+    }
+    println("nameVetoable is ${nameVetoable}")
+    nameVetoable = "赋值"
+    println("nameVetoable2 is ${nameVetoable}")
+```
+&emsp;输出：
+```text
+    nameVetoable is 初始化
+    new is 赋值 ;old is 初始化
+    nameVetoable2 is 初始化
+```
 
 &emsp;**(12.2.2.3)映射委托**
 &emsp;
