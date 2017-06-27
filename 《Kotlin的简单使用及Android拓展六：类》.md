@@ -987,8 +987,28 @@ interface InterfaceDemo {
     class NormalDelegateImpl(toImpl: ToDelegateImpl) : DelegateInterface by toImpl, DelegateInterfaceSecond by ToDelegateSecondImpl() {
     }
 ```
-&emsp;觉得Ok不Ok？-------------------------------不OK。按照之前的写法，按理是没有问题的啊。Error：`Class 'NormalDelegateImpl' must override public open fun sayHello(): Unit defined in dev.chall.kotlindemo.important.DelegateClassDemo.NormalDelegateImpl because it inherits many implementations of it`。因为委托类`NormalDelegateImpl`委托`sayHello`(父类接口方法)给被委托对象,但是被委托对象`DelegateInterface`和`DelegateInterfaceSecond`都拥有`sayHello`，这样就会产生冲突。这样就衍生了两种解决办法：（回家咯，明天再说，哈哈哈~~）
+&emsp;觉得Ok不Ok？-------------------------------不OK。按照之前的写法，按理是没有问题的啊。Error：`Class 'NormalDelegateImpl' must override public open fun sayHello(): Unit defined in dev.chall.kotlindemo.important.DelegateClassDemo.NormalDelegateImpl because it inherits many implementations of it`。因为委托类`NormalDelegateImpl`委托`sayHello`(父类接口方法)给被委托对象,但是被委托对象`DelegateInterface`和`DelegateInterfaceSecond`都拥有`sayHello`，这样就会产生冲突。如何解决？（回家咯，明天再说，哈哈哈~~）
 
+&emsp;书接上文
+
+&emsp;解决的方式就是重载
+```Kotlin
+    class NormalDelegateImpl(toImpl: ToDelegateImpl) : DelegateInterface by toImpl, DelegateInterfaceSecond by ToDelegateSecondImpl() {
+
+        override fun sayHello() {
+            println("sayHello：我没有使用委托！")
+        }
+    
+```
+&emsp;将冲突的`sayHello`在委托者中重载。but，我真的是想委托其中之一TODO，怎么办？:
+```Kotlin
+    override fun sayHello() {
+        toImpl.sayHello()
+        println("sayHello：我没有使用委托！")
+    }
+```
+&emsp;在委托者重写的的`sayHello`中通过被委托者的对象，调用相关的方法。是不是很简单~~~~~~~~~~~~~~~~~~~~
+### (2)属性委托
 
 
 
