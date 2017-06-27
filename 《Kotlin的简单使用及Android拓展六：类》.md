@@ -844,7 +844,7 @@ interface InterfaceDemo {
 * &emsp;是啥么？我麻烦你帮我去做一件事。
 * &emsp;有啥用？没啥用，都是把事情完成。
 * &emsp;为啥存在？主要目的是解耦。
-### (1)类委托
+### &emsp;(1)类委托
 &emsp;就是一个类的事情可以通过另外一个类去做
 
 &emsp;使用规则：子类继承父类（**接口`interface`**），使用关键字`by`委托实现父类的对象干活（干的是父类接口中有的话噻）:
@@ -1008,8 +1008,215 @@ interface InterfaceDemo {
     }
 ```
 &emsp;在委托者重写的的`sayHello`中通过被委托者的对象，调用相关的方法。是不是很简单~~~~~~~~~~~~~~~~~~~~
-### (2)属性委托
+### &emsp;(2)委托属性
+&emsp;一般格式：`val/var 属性名称: 属性类型 by 委托对象`（委托对象可以零时生成，变量引用也可以通过表达式/函数返回）
 
+&emsp;委托属性一般体现在对属性的处理上，比如赋值，判空，值改变监听等等，可以看作是**委托他人处理的属性**。
+* 自定义委托
+* 延迟委托
+* 监听委托
+* 映射委托
+
+&emsp;**(12.2.1)自定义委托**
+
+&emsp;属性的控制一般通过`set`和`get`，自定义委托方法`setValue`和`getValue`来都到值得委托监管。这两个方法需要使用关键字`operator`进行修饰，类似于重定义的意思。（val属性对应`setValue`，var对应`setValue`+`getValue`；这些方法都是存在于被委托的类对象中）
+```template
+    class Delegate {
+        //var
+        operator fun getValue(thisRef: R, property: KProperty<*>): T
+            //TODO 
+            //Return T
+        }
+ 
+        operator fun setValue(thisRef: R, property: KProperty<*>, value: T){
+            //TODO
+        }
+    }
+```
+&emsp;第一个参数`thisRef`指委托对象；第二个参数`property`指委托对象的自身属性属性（比如答应对象时显示的名称property.name）；`setValue`第三个参数`value`指设置的值。注意**T**是委托者的类型，即`getValue`返回值`T`类型,也即`var`委托者对象的被委托者的`setValue`的设置值的类型`T`。委托者最终的值是由`getValue`决定的。
+
+&emsp;**(12.2.1.1)基本模板**
+```Kotlin
+    @Test
+    fun testNormalDelegate(){
+        var delegateSelf by DelegateSelf()
+        delegateSelf = 9999
+        println("delegateSelf-1 is " + delegateSelf)
+        delegateSelf = 10001
+        println("delegateSelf-2 is " + delegateSelf)
+    }
+
+    class DelegateSelf {
+        operator fun getValue(thisRef: IntMe?, property: KProperty<*>): Int {
+            println("getValue>> thisRef is $thisRef ;name is ${property.name}")
+            return 10000
+        }
+
+        operator fun setValue(thisRef: IntMe?, property: KProperty<*>, value: Int) {
+
+            println("setValue>> thisRef is $thisRef; value is $value; name is ${property.name}")
+        }
+    }
+
+    class IntMe() {}
+```
+&emsp;输出：
+```Kotlin
+    setValue>> thisRef is null; value is 9999; name is delegateSelf
+    getValue>> thisRef is null ;name is delegateSelf
+    delegateSelf-1 is 10000
+    setValue>> thisRef is null; value is 10001; name is delegateSelf
+    getValue>> thisRef is null ;name is delegateSelf
+    delegateSelf-2 is 10000
+```
+&emsp;我们从上得到:
+* `delegateSelf `为可读写的不可为空的Int类型对象；
+* 委托者`delegateSelf `通过被委托对象`DelegateSelf()`的`setValue`传递值`value`;
+* 委托者`delegateSelf `通过被委托对象`DelegateSelf()`的`getValue`获取值
+* thisRef始终为空，不知为啥？之后知道了来补充下。
+
+&emsp;**(12.2.1.2)ReadOnlyProperty**
+&emsp;顾名思义，只读的Delegate（可以看作提供了一个模板）
+```Kotlin
+    public interface ReadOnlyProperty<in R, out T> {
+        public operator fun getValue(thisRef: R, property: KProperty<*>): T
+    }
+```
+&emsp;示例
+```Kotlin
+    val testReadOnlyProperty: String by ReadOnlyDelegate("给TestOnlyReadProperty复制")
+    println("testReadOnlyProperty is ${testReadOnlyProperty}")
+
+    ...
+
+    class ReadOnlyDelegate : ReadOnlyProperty<Any?, String> {
+
+        val mValue: String
+
+        constructor(value: String) {
+            mValue = value
+        }
+
+        override fun getValue(thisRef: Any?, property: KProperty<*>): String {
+            return mValue
+        }
+    }
+```
+&emsp;**(12.2.1.3)ReadWriteProperty**
+
+&emsp;顾名思义，可读写的Delegate
+```Kotlin
+    public interface ReadWriteProperty<in R, T> {
+    
+        public operator fun getValue(thisRef: R, property: KProperty<*>): T
+
+        public operator fun setValue(thisRef: R, property: KProperty<*>, value: T)
+    }
+```
+&emsp;用法还上面类似，不再赘述
+
+
+&emsp;**(12.2.1.4)provideDelagate**
+
+&emsp;在预备作为被委托的对象类中定义操作符`provideDelegate`(或其扩展函数)，就可以通过`by`指定该被委托对象类的对象了，如：
+```Kotlin
+    @Test
+    fun TestProvideDelegate() {
+        var delegateValue by ProvideDelegate()
+        delegateValue = 9999
+        println("delegateValue-1 is " + delegateValue)
+        delegateValue = 10001
+        println("delegateValue-2 is " + delegateValue)
+    }
+
+    class ProvideDelegate {
+        operator fun provideDelegate(thisRef: Any?, prop: KProperty<*>)
+                : DelegateSelf {
+            return DelegateSelf()
+        }
+    }
+
+    class DelegateSelf {
+        operator fun getValue(thisRef: IntMe?, property: KProperty<*>): Int {
+            println("getValue>> thisRef is $thisRef ;name is ${property.name}")
+            return 10000
+        }
+
+        operator fun setValue(thisRef: IntMe?, property: KProperty<*>, value: Int) {
+            println("setValue>> thisRef is $thisRef; value is $value; name is ${property.name}")
+        }
+    }
+```
+&emsp;输出：
+```Kotlin
+    setValue>> thisRef is null; value is 9999; name is delegateValue
+    getValue>> thisRef is null ;name is delegateValue
+    delegateValue-1 is 10000
+    setValue>> thisRef is null; value is 10001; name is delegateValue
+    getValue>> thisRef is null ;name is delegateValue
+    delegateValue-2 is 10000
+```
+&emsp;由上可以看出基本模板:`operator fun provideDelegate(thisRef: R, prop: KProperty<*>) : T{ return T的对象}`，其中T为可被委托的类（`setValue`,`getValue`）...其实这里看着复杂，说白了就是通过定义`provideDelegate`是该类类似实现`getValue`和`setValue`，就酱~~！
+
+&emsp;**(12.2.2)内置委托**
+
+&emsp;Kotlin内置了三个属性委托：延迟委托、监听委托、映射委托
+
+&emsp;**(12.2.2.1)延迟委托**
+
+&emsp;使用关键字[lazy](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/lazy.html),作用为**延迟对变量进行初始化（只做声明，当第一次使用时进行初始化）**
+```Kotlin
+    val testLazy: String by lazy() {
+        println("this is TestLazy")
+        Thread.sleep(500)
+        "haha"
+    }
+    println("testLazy1 is $testLazy")
+    println("testLazy2 is $testLazy")
+```
+&emsp;输出：
+```text
+    this is TestLazy
+    testLazy1 is haha
+    testLazy2 is haha
+```
+&emsp;由上，除了知道`testLazy`在第一次调用被初始化外，我们看到了**lazy对委托者初始化返回值为其代码块最后一行内容**
+
+&emsp;`lazy`对委托属性初始化求值是有同步安全锁的：该值只在一个线程中计算，并且所有线程会看到相同的值;如果初始化可以多个线程同时执行，可以指定类型`lazy(LazyThreadSafetyMode.PUBLICATION)`;如果有且仅有一个线程使用该属性（初始化），那么你可以指定类型`lazy(LazyThreadSafetyMode.NONE)`模式,这样不会引起任何线程安全的问题和相关额外的开销。
+```Kotlin
+    val testLazy: String by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        println("this is TestLazy")
+        Thread.sleep(500)
+        "haha"
+    }
+    doAsync {
+        //休息会，让别人调完我在调，就不用初始化了，因为已经初始化过了，哈哈哈
+        Thread.sleep(1000)
+        println("testLazy1 is $testLazy")
+    }
+    doAsync {
+        println("testLazy2 is $testLazy")
+    }
+    doAsync {
+        println("testLazy3 is $testLazy")
+    }
+```
+&emsp;输出：
+```text
+    this is TestLazy
+    this is TestLazy
+    testLazy3 is haha
+    testLazy2 is haha
+    testLazy1 is haha
+```
+&emsp;指定三个线程调用，其中两个及时调用，导致`testLazy`初始化两次。
+
+&emsp;**(12.2.2.2)监听委托**
+
+&emsp;当我们需要监听委托者变化（属性、值等）时，我们通过` var/val 委托者名称 [: 委托者类型] by Delegates.observable(初始化值){prop， old， new -> {TODO}}`
+
+&emsp;**(12.2.2.3)映射委托**
+&emsp;
 
 
 3)强烈支持Lambdas，但是要等我之后研究了再说T.T
