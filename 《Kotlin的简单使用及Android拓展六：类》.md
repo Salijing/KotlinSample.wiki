@@ -1276,7 +1276,49 @@ interface InterfaceDemo {
 ```
 
 &emsp;**(12.2.2.3)映射委托**
-&emsp;
 
+&emsp;常用于将委托者中的变量委托给Map进行管理
+```Kotlin
+    var useMap = UseMap(mapOf("a" to "is-a", "b" to 2))
+    println("useMap: a is ${useMap.a}; b is ${useMap.b}")
+    var useMutableMap = UseMutableMap(mutableMapOf("a" to "is-a", "b" to 2))
+    println("useMutableMap: a is ${useMutableMap.a}; b is ${useMutableMap.b}")
 
-3)强烈支持Lambdas，但是要等我之后研究了再说T.T
+    ...
+
+    private class UseMap(map: Map<String, Any?>) {
+        val a: String by map
+        val b: Int by map
+    }
+
+    private class UseMutableMap(map: MutableMap<String, Any?>) {
+        var a: String by map
+        var b: Int by map
+    }    
+```
+&emsp;输出：
+```text
+    useMap: a is is-a; b is 2
+    useMutableMap: a is is-a; b is 2
+```
+&emsp;向委托者`UseMap`中传入`map`对象，其中的变量通过`by Map对象`实现Map映射委托。这里注意下，Map委托对象的变量为val，MutableMap对应的为var：因为Map是只读的，没有setValue的实现，MutableMap是读写的（关于集合，下一次小节会详细说下的）。
+
+&emsp;**(12.2.2.4)空处理委托**
+
+&emsp;使用模板：`var 变量名 [: T] by Delegates.notNull<T>()`,作用为当使用委托者时，如果为空，产生异常。
+```Kotlin
+    var testNotNull by Delegates.notNull<String>()
+    println("testNotNull is $testNotNull")
+```
+&emsp;抛出异常：`java.lang.IllegalStateException: Property testNotNull should be initialized before get`,修改下：
+```Kotlin
+    var testNotNull by Delegates.notNull<String>()
+    testNotNull = "init"
+    println("testNotNull is $testNotNull")        
+```
+&emsp;输出：
+```text
+    testNotNull is init
+```
+
+**到此,这一篇终于写完了T______________________________________________T**
