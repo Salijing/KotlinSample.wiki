@@ -72,3 +72,9 @@ public constructor InnerAndReflectDemo(i: Int) defined in chall.dev.kotlindemo.I
 
 ## 3.函数引用
 &emsp;[具体请见《Kotlin的简单使用及Android拓展-之-变量与方法》-内联](https://github.com/Salijing/KotlinSample/wiki/02-Kotlin%E7%9A%84%E7%AE%80%E5%8D%95%E4%BD%BF%E7%94%A8%E5%8F%8AAndroid%E6%8B%93%E5%B1%95-%E4%B9%8B-%E5%8F%98%E9%87%8F%E4%B8%8E%E6%96%B9%E6%B3%95)
+
+## 4.属性
+&emsp;与函数引用基本相同，不赘述了。
+
+## 5.绑定引用
+
