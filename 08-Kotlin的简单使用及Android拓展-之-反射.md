@@ -51,3 +51,24 @@ Error:(27, 35) Overload resolution ambiguity:
 public constructor InnerAndReflectDemo(context: Context?) defined in chall.dev.kotlindemo.InnerAndReflectDemo
 public constructor InnerAndReflectDemo(i: Int) defined in chall.dev.kotlindemo.InnerAndReflectDemo
 ```
+
+&emsp;另外，在使用过程中发现了另一个方法：
+```Kotlin
+    var exam = ReflectDemo::class
+    var init = exam.createInstance()
+    println("isOld -> "+init.isOld(12))
+
+    ...
+
+    class ReflectDemo() {
+        fun isOld(age: Int): Boolean = age > 20
+    }
+```
+&emsp;输出：
+```text
+    isOld -> false
+```
+&emsp;这里也需要注意，反射的类的构造函数有且只有一个，而且还必须是空才行，否则就给你个Error:`java.lang.Exception: Test class should have exactly one public zero-argument constructor`
+
+## 3.函数引用
+&emsp;[具体请见《Kotlin的简单使用及Android拓展-之-变量与方法》-内联](https://github.com/Salijing/KotlinSample/wiki/02-Kotlin%E7%9A%84%E7%AE%80%E5%8D%95%E4%BD%BF%E7%94%A8%E5%8F%8AAndroid%E6%8B%93%E5%B1%95-%E4%B9%8B-%E5%8F%98%E9%87%8F%E4%B8%8E%E6%96%B9%E6%B3%95)
