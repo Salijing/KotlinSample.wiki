@@ -77,4 +77,28 @@ public constructor InnerAndReflectDemo(i: Int) defined in chall.dev.kotlindemo.I
 &emsp;与函数引用基本相同，不赘述了。
 
 ## 5.绑定引用
+&emsp;声明叫绑定引用呢？就是**将对象的函数/变量等的引用赋给变量，第三方可以通过这个变量使用被绑的函数/变量等**，如：
+```Kotlin
+    var testInnerAndReflectDemo = InnerAndReflectDemo(1)
+    //将对象的函数绑定到变量作为引用
+    var demoFun = testInnerAndReflectDemo::resetIndex
+    demoFun(1222)
+
+    //将对象的属性/变量绑定到变量作为引用
+    var demoVariable = testInnerAndReflectDemo::test123
+    println(demoVariable.get())
+
+    var values = "12345"
+    var testVari = values::length
+    println("$values length is ${testVari.get()}")
+```
+&emsp;输出：
+```text
+    reset index is 1222
+    haha
+    12345 length is 5
+```
+&emsp;绑定函数的引用调用时和调用方法/函数类似：`方法名(参数)`；绑定变量的引用调用时使用:`引用变量.get()`获取被绑定的变量值。
+
+
 
