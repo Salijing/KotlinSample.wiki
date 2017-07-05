@@ -33,7 +33,7 @@
     fun sayHello() {} 
 ```
 ###  &emsp;(2) 次构造
-&emsb;以上所说的又称之为**主构造函数**（或者叫做第一构造函数），所以还有**次构造函数**,使用关键字`constructor`：
+&emsp;以上所说的又称之为**主构造函数**（或者叫做第一构造函数），所以还有**次构造函数**,使用关键字`constructor`：
 ```Text
     constructor(参数列表):主构造函数{
         println("this is init!")
